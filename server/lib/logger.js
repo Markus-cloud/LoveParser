@@ -27,6 +27,13 @@ function serializeBigInt(obj) {
   return obj;
 }
 
+function getConsoleMethod(level) {
+  if (typeof console[level] === 'function') {
+    return level;
+  }
+  return level === 'error' ? 'error' : 'log';
+}
+
 export function log(level, message, meta = {}) {
   ensureLog();
   const sanitizedMeta = serializeBigInt(meta);
@@ -35,10 +42,12 @@ export function log(level, message, meta = {}) {
   try {
     fs.appendFileSync(logFile, line);
   } catch {}
-  console[level === 'error' ? 'error' : 'log'](`[${level}] ${message}`, meta);
+  const consoleMethod = getConsoleMethod(level);
+  console[consoleMethod](`[${level}] ${message}`, meta);
 }
 
 export const logger = {
+  debug: (msg, meta) => log('debug', msg, meta),
   info: (msg, meta) => log('info', msg, meta),
   warn: (msg, meta) => log('warn', msg, meta),
   error: (msg, meta) => log('error', msg, meta),
